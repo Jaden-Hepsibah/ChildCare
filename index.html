@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#285A45">
+  <title>CareNest - Childcare Support</title>
+  <style>
+    :root {
+      --primary:#285A45; --secondary:#6B9B7A; --light:#E5F0E9;
+      --cream:#FFF6E8; --white:#FFFFFF; --text:#26352D;
+      --muted:#737D76; --peach:#F2BFA7; --danger:#B94A48;
+      --shadow:0 12px 35px rgba(38,53,45,.10); --radius:20px;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:Arial,"Helvetica Neue",sans-serif; color:var(--text); background:var(--white); line-height:1.6; }
+    button,input,textarea,select { font:inherit; }
+    button,a { -webkit-tap-highlight-color:transparent; }
+    img { max-width:100%; display:block; }
+    a { color:inherit; text-decoration:none; }
+    .page { display:none; min-height:calc(100vh - 180px); animation:pageIn .35s ease both; }
+    .page.active { display:block; }
+    @keyframes pageIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .container { width:min(1160px,calc(100% - 40px)); margin:auto; }
+    .section { padding:72px 0; }
+    .section-sm { padding:42px 0; }
+    .bg-cream { background:var(--cream); }
+    .bg-light { background:var(--light); }
+    h1,h2,h3,h4,p { margin-top:0; }
+    h1,h2,h3 { line-height:1.15; }
+    h1 { font-size:clamp(2.35rem,5vw,4.6rem); }
+    h2 { font-size:clamp(1.8rem,3.5vw,3rem); }
+    h3 { font-size:1.25rem; }
+    .eyebrow { color:var(--primary); font-weight:800; text-transform:uppercase; letter-spacing:.12em; font-size:.78rem; }
+    .muted { color:var(--muted); }
+    .text-center { text-align:center; }
+    .btn { border:0; border-radius:12px; padding:13px 20px; font-weight:800; cursor:pointer; transition:.18s ease; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .btn:hover { transform:translateY(-2px) scale(1.01); box-shadow:0 8px 18px rgba(40,90,69,.16); }
+    .btn:active { transform:translateY(1px) scale(.97); }
+    .btn-primary { background:var(--primary); color:white; }
+    .btn-secondary { background:var(--light); color:var(--primary); }
+    .btn-peach { background:var(--peach); color:var(--text); }
+    .btn-outline { background:white; color:var(--primary); border:1.5px solid var(--primary); }
+    .btn-danger { background:#fff0ef; color:var(--danger); }
+    .pill { border-radius:999px; padding:7px 12px; font-size:.78rem; font-weight:800; background:var(--light); color:var(--primary); }
+
+    .site-header { position:sticky; top:0; z-index:100; background:rgba(255,255,255,.96); border-bottom:1px solid #edf1ee; backdrop-filter:blur(12px); }
+    .header-inner { height:78px; display:flex; align-items:center; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; font-size:1.35rem; color:var(--primary); cursor:pointer; }
+    .brand-mark { width:38px; height:38px; border-radius:12px 12px 12px 4px; background:var(--primary); display:grid; place-items:center; color:white; }
+    .main-nav { display:flex; align-items:center; gap:4px; }
+    .nav-link { padding:9px 8px; color:#4d5b53; font-weight:700; font-size:.88rem; border-radius:9px; transition:.18s; cursor:pointer; }
+    .nav-link:hover,.nav-link.active { color:var(--primary); background:var(--light); }
+    .header-book { margin-left:8px; padding:11px 15px; }
+    .menu-toggle { display:none; border:0; background:var(--light); width:44px; height:44px; border-radius:10px; cursor:pointer; }
+    .menu-toggle span { display:block; width:21px; height:2px; background:var(--primary); margin:5px auto; transition:.2s; }
+
+    .hero { background:linear-gradient(135deg,var(--cream),#f8fcf9); overflow:hidden; }
+    .hero-grid { min-height:590px; display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center; }
+    .hero h1 { margin:14px 0 20px; }
+    .hero-copy p { max-width:580px; font-size:1.15rem; color:var(--muted); }
+    .hero-actions { display:flex; gap:12px; margin-top:28px; flex-wrap:wrap; }
+    .hero-image { min-height:460px; border-radius:32px 32px 32px 8px; background:#dfe9e2 url("https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=1000&q=82") center/cover; box-shadow:var(--shadow); position:relative; }
+    .hero-badge { position:absolute; left:-24px; bottom:28px; background:white; border-radius:16px; padding:14px 18px; box-shadow:var(--shadow); max-width:210px; }
+    .trust-bar { background:var(--primary); color:white; }
+    .trust-grid { display:grid; grid-template-columns:repeat(4,1fr); }
+    .trust-item { display:flex; align-items:center; gap:12px; padding:19px 24px; border-right:1px solid rgba(255,255,255,.14); }
+    .trust-item:last-child { border:0; }
+    .trust-icon { width:38px; height:38px; flex:none; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.12); }
+
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:28px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .card { background:white; border:1px solid #edf1ee; border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+    .card-body { padding:22px; }
+    .card-image { height:190px; background:#dfe9e2 center/cover; }
+    .feature-card { background:white; border:1px solid #edf1ee; border-radius:16px; padding:22px; transition:.2s; }
+    .feature-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
+    .icon-box { width:46px; height:46px; border-radius:13px; background:var(--light); color:var(--primary); display:grid; place-items:center; margin-bottom:14px; }
+    .welcome-grid { display:grid; grid-template-columns:.85fr 1.15fr; gap:50px; align-items:center; }
+    .welcome-image { height:400px; border-radius:24px 24px 24px 7px; background:#dfe9e2 url("https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=900&q=82") center/cover; }
+    .why-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+    .why-item { text-align:center; background:white; border-radius:16px; padding:20px 12px; }
+    .steps { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+    .step { text-align:center; position:relative; }
+    .step:not(:last-child)::after { content:""; position:absolute; top:24px; left:68%; width:64%; height:2px; background:var(--secondary); opacity:.35; }
+    .step-number { width:50px;height:50px;border-radius:50%;background:var(--primary);color:white;display:grid;place-items:center;margin:0 auto 12px;font-weight:900;position:relative;z-index:1; }
+    .testimonial { padding:24px; background:var(--cream); border-radius:18px; }
+    .stars { color:#C9913B; letter-spacing:2px; }
+    .final-cta { text-align:center; background:var(--primary); color:white; border-radius:26px; padding:55px 24px; }
+
+    .page-hero { background:linear-gradient(135deg,var(--cream),var(--light)); padding:56px 0; text-align:center; }
+    .page-hero h1 { font-size:clamp(2.2rem,4vw,3.5rem); margin:8px 0 12px; }
+    .page-hero p { max-width:680px; margin:auto; color:var(--muted); }
+    .about-layout { display:grid; grid-template-columns:1fr 1fr; gap:45px; align-items:center; }
+    .about-image { height:430px; border-radius:24px; background:#dfe9e2 url("https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=900&q=82") center/cover; }
+    .list-check { list-style:none; padding:0; }
+    .list-check li { margin:11px 0; display:flex; gap:10px; }
+    .list-check li::before { content:"✓"; width:24px;height:24px;border-radius:50%;background:var(--light);color:var(--primary);display:grid;place-items:center;font-weight:bold;flex:none; }
+    .service-card { display:flex; flex-direction:column; }
+    .service-card .card-body { flex:1; display:flex; flex-direction:column; }
+    .service-actions { display:flex; gap:8px; margin-top:auto; padding-top:18px; }
+    .timeline { max-width:850px; margin:auto; position:relative; }
+    .timeline::before { content:"";position:absolute;left:36px;top:25px;bottom:25px;width:3px;background:var(--light); }
+    .timeline-item { display:grid;grid-template-columns:74px 1fr;gap:18px;margin:22px 0;position:relative; }
+    .timeline-number { width:74px;height:74px;border-radius:50%;background:white;border:6px solid var(--light);display:grid;place-items:center;font-weight:900;color:var(--primary);z-index:1; }
+    .profile-grid { align-items:stretch; }
+    .profile-card { text-align:center; }
+    .profile-image { height:250px;background:#dfe9e2 center/cover; }
+    .profile-card .card-body { height:calc(100% - 250px); display:flex; flex-direction:column; }
+    .status { color:var(--primary);font-weight:800;font-size:.82rem; }
+
+    .gallery-filters { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px; }
+    .filter-btn { background:white;border:1px solid #dfe7e1;color:var(--text);border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:700; }
+    .filter-btn.active { background:var(--primary);color:white;border-color:var(--primary); }
+    .gallery-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px; }
+    .gallery-item { height:230px;border:0;border-radius:16px;overflow:hidden;padding:0;cursor:pointer;background:#dfe9e2 center/cover;position:relative; }
+    .gallery-item::after { content:attr(data-title);position:absolute;left:10px;bottom:10px;background:rgba(38,53,45,.82);color:white;border-radius:8px;padding:6px 9px;font-size:.78rem; }
+    .gallery-item.hidden { display:none; }
+
+    .form-shell { max-width:900px;margin:auto;background:white;border:1px solid #edf1ee;border-radius:24px;box-shadow:var(--shadow);padding:32px; }
+    .form-section { border:0;border-top:1px solid #edf1ee;margin:24px 0 0;padding:24px 0 0; }
+    .form-section legend { font-weight:900;color:var(--primary);padding-right:12px; }
+    .form-grid { display:grid;grid-template-columns:repeat(2,1fr);gap:16px; }
+    .field.full { grid-column:1/-1; }
+    label { display:block;font-weight:800;font-size:.9rem;margin-bottom:6px; }
+    input,select,textarea { width:100%;border:1.5px solid #dfe6e1;border-radius:10px;padding:12px 13px;background:white;color:var(--text);outline:none; }
+    input:focus,select:focus,textarea:focus { border-color:var(--secondary);box-shadow:0 0 0 3px rgba(107,155,122,.14); }
+    textarea { min-height:110px;resize:vertical; }
+    .check-row { display:flex;align-items:flex-start;gap:9px;margin:12px 0; }
+    .check-row input { width:18px;height:18px;margin-top:3px;accent-color:var(--primary); }
+    .check-row label { margin:0;font-weight:600; }
+    .error { color:var(--danger);font-size:.78rem;min-height:18px;margin-top:3px; }
+    .required { color:var(--danger); }
+
+    .dashboard-layout { display:grid;grid-template-columns:230px 1fr;gap:24px;min-height:620px; }
+    .dash-sidebar { background:var(--primary);color:white;border-radius:20px;padding:20px;align-self:start;position:sticky;top:102px; }
+    .dash-sidebar button { width:100%;border:0;background:transparent;color:white;text-align:left;padding:12px;border-radius:9px;cursor:pointer;margin:3px 0; }
+    .dash-sidebar button:hover { background:rgba(255,255,255,.1); }
+    .summary-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0; }
+    .summary-card { background:white;border:1px solid #edf1ee;border-radius:14px;padding:16px;box-shadow:0 8px 24px rgba(38,53,45,.06); }
+    .summary-card strong { display:block;font-size:1.8rem;color:var(--primary); }
+    .dash-panel { background:white;border:1px solid #edf1ee;border-radius:16px;padding:20px;margin-top:18px;box-shadow:0 8px 24px rgba(38,53,45,.05); }
+    .booking-row { display:grid;grid-template-columns:1.2fr 1fr 1fr .8fr auto;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid #edf1ee; }
+    .booking-row:last-child { border:0; }
+
+    .faq-item { border-bottom:1px solid #dfe6e1; }
+    .faq-button { width:100%;border:0;background:transparent;text-align:left;padding:18px 44px 18px 0;font-weight:800;color:var(--text);cursor:pointer;position:relative; }
+    .faq-button::after { content:"+";position:absolute;right:8px;top:12px;font-size:1.5rem;color:var(--primary); }
+    .faq-item.open .faq-button::after { content:"−"; }
+    .faq-answer { max-height:0;overflow:hidden;transition:max-height .28s ease; }
+    .faq-answer p { margin:0 0 18px;color:var(--muted); }
+
+    .modal { position:fixed;inset:0;z-index:300;background:rgba(19,35,27,.62);display:none;align-items:center;justify-content:center;padding:20px; }
+    .modal.open { display:flex;animation:fadeIn .18s ease; }
+    @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+    .modal-box { width:min(560px,100%);max-height:88vh;overflow:auto;background:white;border-radius:22px;padding:28px;box-shadow:0 25px 70px rgba(0,0,0,.25);animation:modalIn .25s ease;position:relative; }
+    @keyframes modalIn { from { opacity:0;transform:scale(.96) translateY(10px) } to { opacity:1;transform:none } }
+    .modal-close { position:absolute;right:14px;top:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--light);color:var(--primary);cursor:pointer;font-size:1.2rem; }
+    .lightbox-image { width:100%;max-height:75vh;object-fit:contain;border-radius:12px;background:#dfe9e2; }
+    .toast-stack { position:fixed;right:18px;bottom:18px;z-index:500;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100% - 36px)); }
+    .toast { background:white;border-left:5px solid var(--secondary);box-shadow:0 12px 30px rgba(38,53,45,.18);border-radius:11px;padding:13px 15px;display:flex;align-items:center;gap:10px;transform:translateX(110%);animation:toastIn .25s forwards,toastOut .25s 3.75s forwards; }
+    .toast.success { border-color:#4E956F; } .toast.error { border-color:var(--danger); } .toast.info { border-color:#5B83A4; }
+    @keyframes toastIn { to { transform:none } } @keyframes toastOut { to { opacity:0;transform:translateX(110%) } }
+    .site-footer { background:#1C3D30;color:white;padding:48px 0 20px; }
+    .footer-grid { display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:30px; }
+    .footer-grid a { display:block;color:#dfe9e2;margin:7px 0;font-size:.92rem; }
+    .footer-grid a:hover { color:white;text-decoration:underline; }
+    .social-row { display:flex;gap:8px; }
+    .social-row a { width:36px;height:36px;border:1px solid rgba(255,255,255,.25);border-radius:50%;display:grid;place-items:center;margin:0;font-weight:900; }
+    .copyright { border-top:1px solid rgba(255,255,255,.12);margin-top:35px;padding-top:18px;display:flex;justify-content:space-between;gap:12px;font-size:.85rem;color:#dfe9e2; }
+    .copyright button { border:0;background:none;color:#dfe9e2;cursor:pointer;padding:0;text-decoration:underline;margin-left:10px; }
+
+    @media (max-width:1050px) {
+      .main-nav { display:none;position:absolute;left:20px;right:20px;top:68px;background:white;border-radius:16px;padding:12px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch; }
+      .main-nav.open { display:flex;animation:mobileMenu .2s ease; }
+      @keyframes mobileMenu { from { opacity:0;transform:translateY(-8px) } to { opacity:1;transform:none } }
+      .nav-link { padding:11px 12px; }
+      .header-book { margin:6px 0 0;text-align:center; }
+      .menu-toggle { display:block; }
+      .hero-grid { grid-template-columns:1fr 1fr; }
+      .grid-4 { grid-template-columns:repeat(2,1fr); }
+      .why-grid { grid-template-columns:repeat(3,1fr); }
+      .steps { grid-template-columns:repeat(3,1fr);row-gap:24px; }
+      .step:nth-child(3)::after { display:none; }
+      .footer-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width:760px) {
+      .container { width:min(100% - 28px,1160px); }
+      .section { padding:48px 0; }
+      .header-inner { height:68px; }
+      .hero-grid,.grid-2,.grid-3,.welcome-grid,.about-layout { grid-template-columns:1fr; }
+      .hero-grid { min-height:auto;padding:45px 0; }
+      .hero-image { min-height:330px; }
+      .hero-badge { left:12px;bottom:12px; }
+      .trust-grid { grid-template-columns:repeat(2,1fr); }
+      .trust-item { padding:14px 10px;border-bottom:1px solid rgba(255,255,255,.12); }
+      .grid-4 { grid-template-columns:1fr; }
+      .why-grid { grid-template-columns:repeat(2,1fr); }
+      .steps { grid-template-columns:repeat(2,1fr); }
+      .step::after { display:none !important; }
+      .gallery-grid { grid-template-columns:repeat(2,1fr); }
+      .form-grid { grid-template-columns:1fr; }
+      .field.full { grid-column:auto; }
+      .form-shell { padding:20px 16px; }
+      .dashboard-layout { grid-template-columns:1fr; }
+      .dash-sidebar { position:static;display:grid;grid-template-columns:repeat(2,1fr); }
+      .summary-grid { grid-template-columns:repeat(2,1fr); }
+      .booking-row { grid-template-columns:1fr 1fr; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+      .copyright { flex-direction:column; }
+    }
+    @media (max-width:480px) {
+      .brand { font-size:1.1rem; }
+      .brand-mark { width:34px;height:34px; }
+      .trust-grid,.why-grid,.gallery-grid,.footer-grid { grid-template-columns:1fr; }
+      .gallery-item { height:210px; }
+      .steps { grid-template-columns:1fr; }
+      .hero-actions .btn { width:100%; }
+      .service-actions { flex-direction:column; }
+      .timeline::before { left:27px; }
+      .timeline-item { grid-template-columns:54px 1fr; }
+      .timeline-number { width:54px;height:54px;border-width:4px; }
+      .summary-grid { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" data-route="home" role="link" tabindex="0" aria-label="CareNest home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 21V10M12 14C8 14 5 11 5 7c4 0 7 3 7 7Zm0-3c0-4 3-7 7-7 0 4-3 7-7 7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <span>CareNest</span>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
+        <a class="nav-link" href="#home" data-route="home">Home</a>
+        <a class="nav-link" href="#about" data-route="about">About Us</a>
+        <a class="nav-link" href="#services" data-route="services">Services</a>
+        <a class="nav-link" href="#how" data-route="how">How It Works</a>
+        <a class="nav-link" href="#caregivers" data-route="caregivers">Caregivers</a>
+        <a class="nav-link" href="#safety" data-route="safety">Safety</a>
+        <a class="nav-link" href="#gallery" data-route="gallery">Gallery</a>
+        <a class="nav-link" href="#contact" data-route="contact">Contact</a>
+        <a class="btn btn-primary header-book" href="#booking" data-route="booking">Book Now</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="home" class="page active">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">Childcare support in Trichy</span>
+            <h1>Reliable Childcare. Happier Parents. Brighter Futures.</h1>
+            <p>Flexible, caring and convenient childcare support designed for the busy lives of working parents.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-route="booking">Book Childcare</button>
+              <button class="btn btn-outline" data-route="services">Explore Services</button>
+            </div>
+          </div>
+          <div class="hero-image" role="img" aria-label="Children enjoying supervised play">
+            <div class="hero-badge"><strong>Flexible care</strong><br><span class="muted">Designed around your schedule</span></div>
+          </div>
+        </div>
+      </section>
+      <div class="trust-bar"><div class="container trust-grid">
+        <div class="trust-item"><span class="trust-icon">◷</span><strong>Flexible childcare</strong></div>
+        <div class="trust-item"><span class="trust-icon">♙</span><strong>Caregiver information</strong></div>
+        <div class="trust-item"><span class="trust-icon">◉</span><strong>Parent communication</strong></div>
+        <div class="trust-item"><span class="trust-icon">✓</span><strong>Safety-focused care</strong></div>
+      </div></div>
+      <section class="section"><div class="container welcome-grid">
+        <div class="welcome-image" role="img" aria-label="A bright and welcoming childcare environment"></div>
+        <div><span class="eyebrow">CareNest</span><h2>Welcome to CareNest</h2><p>CareNest is a proposed childcare support service that helps working parents find convenient childcare arrangements while providing children with a caring and engaging environment.</p><button class="btn btn-secondary" data-route="about">Learn about us</button></div>
+      </div></section>
+      <section class="section bg-cream"><div class="container">
+        <div class="text-center"><span class="eyebrow">Our services</span><h2>Care that fits your day</h2></div>
+        <div class="grid-4" style="margin-top:28px">
+          <article class="card"><div class="card-image" style="background-image:url('https://images.unsplash.com/photo-1588873374627-a2b494d1650a?auto=format&fit=crop&w=700&q=80')"></div><div class="card-body"><h3>Hourly Care</h3><p class="muted">Support for parents who need care for a few hours.</p><button class="btn btn-secondary" data-route="services">Learn More</button></div></article>
+          <article class="card"><div class="card-image" style="background-image:url('https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=700&q=80')"></div><div class="card-body"><h3>Half-Day Care</h3><p class="muted">Convenient support during part of the working day.</p><button class="btn btn-secondary" data-route="services">Learn More</button></div></article>
+          <article class="card"><div class="card-image" style="background-image:url('https://images.unsplash.com/photo-1607453998774-d533f65dac99?auto=format&fit=crop&w=700&q=80')"></div><div class="card-body"><h3>Full-Day Care</h3><p class="muted">Supervised learning, play and rest throughout the day.</p><button class="btn btn-secondary" data-route="services">Learn More</button></div></article>
+          <article class="card"><div class="card-image" style="background-image:url('https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=700&q=80')"></div><div class="card-body"><h3>Emergency Care</h3><p class="muted">Short-notice support for unexpected situations.</p><button class="btn btn-secondary" data-route="services">Learn More</button></div></article>
+        </div>
+      </div></section>
+      <section class="section"><div class="container">
+        <div class="text-center"><span class="eyebrow">Why Choose CareNest</span><h2>Thoughtful care, simple processes</h2></div>
+        <div class="why-grid" style="margin-top:26px">
+          <div class="why-item"><div class="icon-box" style="margin-inline:auto">◷</div><strong>Flexible booking</strong></div>
+          <div class="why-item"><div class="icon-box" style="margin-inline:auto">♙</div><strong>Caregiver information</strong></div>
+          <div class="why-item"><div class="icon-box" style="margin-inline:auto">☆</div><strong>Child-friendly activities</strong></div>
+          <div class="why-item"><div class="icon-box" style="margin-inline:auto">◉</div><strong>Parent updates</strong></div>
+          <div class="why-item"><div class="icon-box" style="margin-inline:auto">✓</div><strong>Secure pickup procedures</strong></div>
+        </div>
+      </div></section>
+      <section class="section bg-light"><div class="container">
+        <div class="text-center"><span class="eyebrow">How it works</span><h2>Simple from start to care</h2></div>
+        <div class="steps" style="margin-top:32px">
+          <div class="step"><div class="step-number">1</div><strong>Register</strong></div><div class="step"><div class="step-number">2</div><strong>Add child details</strong></div><div class="step"><div class="step-number">3</div><strong>Select a service</strong></div><div class="step"><div class="step-number">4</div><strong>Choose date and time</strong></div><div class="step"><div class="step-number">5</div><strong>Submit booking</strong></div><div class="step"><div class="step-number">6</div><strong>Receive confirmation</strong></div>
+        </div>
+        <div class="text-center" style="margin-top:28px"><button class="btn btn-primary" data-route="how">View full process</button></div>
+      </div></section>
+      <section class="section"><div class="container">
+        <div class="text-center"><span class="eyebrow">Sample testimonials</span><h2>What families may value</h2></div>
+        <div class="grid-3" style="margin-top:26px">
+          <article class="testimonial"><div class="stars">★★★★★</div><p>"The proposed flexible booking approach would make work schedules easier to manage."</p><strong>Sample Parent A</strong><div class="muted">Prototype testimonial</div></article>
+          <article class="testimonial"><div class="stars">★★★★★</div><p>"Clear caregiver information and secure pickup procedures feel reassuring."</p><strong>Sample Parent B</strong><div class="muted">Prototype testimonial</div></article>
+          <article class="testimonial"><div class="stars">★★★★★</div><p>"A child-friendly environment with regular updates could help parents stay connected."</p><strong>Sample Parent C</strong><div class="muted">Prototype testimonial</div></article>
+        </div>
+      </div></section>
+      <section class="section-sm bg-cream"><div class="container">
+        <h2 class="text-center">Frequently asked questions</h2><div style="max-width:800px;margin:auto" data-faq>
+          <div class="faq-item"><button class="faq-button">What is CareNest?</button><div class="faq-answer"><p>CareNest is a proposed childcare support service for working parents in Trichy.</p></div></div>
+          <div class="faq-item"><button class="faq-button">What childcare services are available?</button><div class="faq-answer"><p>Proposed options include hourly, half-day, full-day, emergency and monthly membership childcare support.</p></div></div>
+          <div class="faq-item"><button class="faq-button">Can I request hourly childcare?</button><div class="faq-answer"><p>Yes, Hourly Childcare is included as a proposed service. Availability would need to be confirmed.</p></div></div>
+          <div class="faq-item"><button class="faq-button">How do I book childcare?</button><div class="faq-answer"><p>Use the demonstration booking form to submit a request and receive a local demo reference.</p></div></div>
+          <div class="faq-item"><button class="faq-button">How can I view caregiver details?</button><div class="faq-answer"><p>Open the Caregiver Profiles page and select View Profile on any sample profile.</p></div></div>
+          <div class="faq-item"><button class="faq-button">How will parents receive updates?</button><div class="faq-answer"><p>The proposed dashboard includes demonstration activity updates for each care day.</p></div></div>
+          <div class="faq-item"><button class="faq-button">Is emergency childcare available?</button><div class="faq-answer"><p>Emergency Childcare is a proposed short-notice service, subject to future availability and confirmation.</p></div></div>
+          <div class="faq-item"><button class="faq-button">How does authorised pickup work?</button><div class="faq-answer"><p>Operational pickup would require verified authorisation and could include OTP confirmation.</p></div></div>
+          <div class="faq-item"><button class="faq-button">How can I contact CareNest?</button><div class="faq-answer"><p>Use the Contact Us page to complete a demonstration enquiry form.</p></div></div>
+          <div class="faq-item"><button class="faq-button">How can I enquire about pricing?</button><div class="faq-answer"><p>Pricing is not invented in this prototype. Select Contact for Pricing or use the contact form.</p></div></div>
+        </div>
+      </div></section>
+      <section class="section"><div class="container"><div class="final-cta"><h2>Give Your Child a Caring Space While You Focus on Your Work.</h2><button class="btn btn-peach" data-route="booking">Book Your Childcare</button></div></div></section>
+    </div>
+
+    <div id="about" class="page">
+      <section class="page-hero"><div class="container"><span class="eyebrow">About us</span><h1>A Caring Space for Every Child</h1><p>CareNest was developed with the aim of supporting working parents who face difficulties finding flexible, reliable and convenient childcare arrangements.</p></div></section>
+      <section class="section"><div class="container about-layout">
+        <div class="about-image" role="img" aria-label="Caregiver with children"></div>
+        <div><h2>About CareNest</h2><p>Our proposed service focuses on creating a supportive environment where children can participate in age-appropriate activities while parents receive convenient access to childcare information and booking facilities.</p><ul class="list-check"><li>Convenient support for busy working families</li><li>Clear and compassionate parent communication</li><li>A proposed safety-first approach to care</li></ul></div>
+      </div></section>
+      <section class="section bg-cream"><div class="container grid-3">
+        <article class="feature-card"><span class="eyebrow">Our Mission</span><h3>Making childcare reassuring</h3><p>To make childcare more convenient, flexible and reassuring for working parents.</p></article>
+        <article class="feature-card"><span class="eyebrow">Our Vision</span><h3>A trusted family support system</h3><p>To create a trusted childcare support system that helps families balance professional and personal responsibilities.</p></article>
+        <article class="feature-card"><span class="eyebrow">Our Values</span><h3>Values we build around</h3><ul class="list-check"><li>Care and compassion</li><li>Safety awareness</li><li>Trust and transparency</li><li>Flexibility</li><li>Communication</li></ul></article>
+      </div></section>
+    </div>
+
+    <div id="services" class="page">
+      <section class="page-hero"><div class="container"><span class="eyebrow">Our services</span><h1>Flexible care for every need</h1><p>Choose a proposed childcare option that fits your schedule.</p></div></section>
+      <section class="section"><div class="container grid-3" id="servicesGrid"></div></section>
+    </div>
+
+    <div id="how" class="page">
+      <section class="page-hero"><div class="container"><span class="eyebrow">How it works</span><h1>A clear, caring process</h1><p>Eight simple steps from registration to authorised pickup.</p></div></section>
+      <section class="section"><div class="container timeline" id="timeline"></div></section>
+    </div>
+
+    <div id="caregivers" class="page">
+      <section class="page-hero"><div class="container"><span class="eyebrow">Caregiver profiles</span><h1>Meet our sample caregivers</h1><p>Profiles below are illustrative sample profiles for this prototype.</p></div></section>
+      <section class="section"><div class="container grid-3 profile-grid" id="caregiverGrid"></div></section>
+    </div>
+
+    <div id="safety" class="page">
+      <section class="page-hero"><div class="container"><span class="eyebrow">Safety and security</span><h1>Your Child's Safety Matters</h1><p>Proposed safeguards designed around trust, visibility and secure handovers.</p></div></section>
+      <section class="section"><div class="container grid-3" id="safetyGrid"></div></section>
+      <section class="section bg-cream"><div class="container about-layout"><div><span class="eyebrow">Our Safety Commitment</span><h2>A transparent, proposed approach</h2><p>CareNest recognises that child safety is essential. The proposed service includes caregiver verification, supervision, secure pickup procedures and regular parent communication.</p><div class="pill">Proposed features — not yet operational</div></div><div class="card-body bg-light" style="border-radius:22px"><h3>Before launch</h3><ul class="list-check"><li>Every identity and qualification must be confirmed</li><li>Operational checks and privacy safeguards must be established</li><li>Emergency procedures must be documented and tested</li></ul></div></div></section>
+    </div>
+
+    <div id="gallery" class="page">
+      <section class="page-hero"><div class="container"><span class="eyebrow">Gallery</span><h1>A glimpse of the proposed space</h1><p>All gallery images are illustrative representations of the proposed facility.</p></div></section>
+      <section class="section"><div class="container">
+        <div class="gallery-filters" id="galleryFilters"></div><div class="gallery-grid" id="galleryGrid"></div>
+      </div></section>
+    </div>
+
+    <div id="booking" class="page">
+      <section class="page-hero"><div class="container"><span class="eyebrow">Book now</span><h1>Book Your Childcare</h1><p>Tell us what you need and submit your childcare request.</p></div></section>
+      <section class="section"><div class="container form-shell">
+        <div class="pill">Demonstration booking — does not reserve an actual slot</div>
+        <form id="bookingForm" novalidate>
+          <fieldset class="form-section"><legend>Section A: Parent Information</legend><div class="form-grid">
+            <div class="field"><label>Parent full name <span class="required">*</span></label><input name="parentName" autocomplete="name" required><div class="error"></div></div>
+            <div class="field"><label>Mobile number <span class="required">*</span></label><input name="mobile" inputmode="tel" autocomplete="tel" required><div class="error"></div></div>
+            <div class="field"><label>Email address <span class="required">*</span></label><input name="email" type="email" autocomplete="email" required><div class="error"></div></div>
+            <div class="field"><label>Address <span class="required">*</span></label><input name="address" autocomplete="street-address" required><div class="error"></div></div>
+          </div></fieldset>
+          <fieldset class="form-section"><legend>Section B: Child Information</legend><div class="form-grid">
+            <div class="field"><label>Child name <span class="required">*</span></label><input name="childName" required><div class="error"></div></div>
+            <div class="field"><label>Child age <span class="required">*</span></label><input name="childAge" type="number" min="0" max="17" required><div class="error"></div></div>
+            <div class="field full"><label>Emergency contact number <span class="required">*</span></label><input name="emergency" inputmode="tel" required><div class="error"></div></div>
+            <div class="field full"><label>Relevant care requirements</label><textarea name="careRequirements" placeholder="Medical, dietary or accessibility requirements (optional)"></textarea></div>
+          </div></fieldset>
+          <fieldset class="form-section"><legend>Section C: Booking Information</legend><div class="form-grid">
+            <div class="field"><label>Select service <span class="required">*</span></label><select name="service" id="serviceSelect" required><option value="">Choose a service</option><option>Hourly Childcare</option><option>Half-Day Childcare</option><option>Full-Day Childcare</option><option>Emergency Childcare</option><option>Monthly Membership</option></select><div class="error"></div></div>
+            <div class="field"><label>Preferred date <span class="required">*</span></label><input name="date" type="date" id="bookingDate" required><div class="error"></div></div>
+            <div class="field"><label>Start time <span class="required">*</span></label><input name="startTime" type="time" required><div class="error"></div></div>
+            <div class="field"><label>End time <span class="required">*</span></label><input name="endTime" type="time" required><div class="error"></div></div>
+            <div class="field full"><label>Additional instructions</label><textarea name="instructions"></textarea></div>
+          </div></fieldset>
+          <fieldset class="form-section"><legend>Section D: Consent</legend>
+            <div class="check-row"><input type="checkbox" id="terms" name="terms"><label for="terms">I accept the terms and conditions. <span class="required">*</span></label></div>
+            <div class="check-row"><input type="checkbox" id="privacy" name="privacy"><label for="privacy">I consent to the demonstration use of this information. <span class="required">*</span></label></div>
+            <div class="error" id="consentError"></div>
+          </fieldset>
+          <button class="btn btn-primary" type="submit" style="width:100%;margin-top:18px">Submit Booking Request</button>
+        </form>
+      </div></section>
+    </div>
+
+    <div id="dashboard" class="page">
+      <section class="section"><div class="container">
+        <div class="dashboard-layout">
+          <aside class="dash-sidebar"><h3>CareNest</h3><button data-route="dashboard">Overview</button><button data-route="booking">New Booking</button><button data-route="contact">Contact Us</button></aside>
+          <div><span class="eyebrow">Parent Dashboard</span><h2>Welcome to CareNest!</h2><div class="summary-grid" id="summaryGrid"></div>
+            <div class="dash-panel"><div style="display:flex;justify-content:space-between;align-items:center"><h3>My Bookings</h3><button class="btn btn-secondary" data-route="booking">Book Now</button></div><div id="bookingList"></div></div>
+            <div class="dash-panel"><h3>Child Activity Updates <span class="pill">Demonstration</span></h3><div class="grid-2" id="updatesGrid"></div></div>
+            <div class="dash-panel"><h3>Pickup Information</h3><p class="muted">Authorised pickup information will be available once verified in the operational service.</p></div>
+          </div>
+        </div>
+      </div></section>
+    </div>
+
+    <div id="contact" class="page">
+      <section class="page-hero"><div class="container"><span class="eyebrow">Contact us</span><h1>We Are Here to Help</h1><p>For enquiries about the proposed CareNest service.</p></div></section>
+      <section class="section"><div class="container grid-2">
+        <div><h2>Get in touch</h2><div class="feature-card" style="margin-bottom:12px"><strong>Location</strong><p class="muted">Trichy, Tamil Nadu, India</p></div><div class="feature-card" style="margin-bottom:12px"><strong>Phone</strong><p class="muted">Placeholder – To be updated.</p></div><div class="feature-card" style="margin-bottom:12px"><strong>Email</strong><p class="muted">Placeholder – To be updated.</p></div><div class="feature-card"><strong>Business hours</strong><p class="muted">To be confirmed.</p></div></div>
+        <div><form id="contactForm" class="form-shell" novalidate>
+          <div class="field"><label>Full name <span class="required">*</span></label><input name="name" autocomplete="name" required><div class="error"></div></div>
+          <div class="field" style="margin-top:12px"><label>Email <span class="required">*</span></label><input name="email" type="email" autocomplete="email" required><div class="error"></div></div>
+          <div class="field" style="margin-top:12px"><label>Subject <span class="required">*</span></label><input name="subject" required><div class="error"></div></div>
+          <div class="field" style="margin-top:12px"><label>Message <span class="required">*</span></label><textarea name="message" required></textarea><div class="error"></div></div>
+          <button class="btn btn-primary" type="submit" style="width:100%;margin-top:14px">Submit Demonstration Enquiry</button>
+        </form></div>
+      </div></section>
+      <section class="section-sm bg-cream"><div class="container"><div style="height:260px;border-radius:20px;background:linear-gradient(135deg,#DCEBE1,#F7F1E5);display:grid;place-items:center;text-align:center"><div><div style="font-size:2rem">⌖</div><strong>Trichy, Tamil Nadu</strong><p class="muted">Illustrative map placeholder</p></div></div></div></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div><div class="brand" style="color:white" data-route="home"><div class="brand-mark" style="background:white;color:var(--primary)">♧</div><span>CareNest</span></div><p>Your Work. Their Care. Our Responsibility.</p><p class="muted" style="color:#dfe9e2">A proposed flexible childcare support service for families in Trichy.</p></div>
+        <div><h4>Quick navigation</h4><a href="#about" data-route="about">About Us</a><a href="#how" data-route="how">How It Works</a><a href="#caregivers" data-route="caregivers">Caregivers</a><a href="#dashboard" data-route="dashboard">Parent Dashboard</a></div>
+        <div><h4>Services</h4><a href="#services" data-route="services">Hourly Care</a><a href="#services" data-route="services">Half-Day Care</a><a href="#services" data-route="services">Full-Day Care</a><a href="#booking" data-route="booking">Emergency Care</a></div>
+        <div><h4>Contact</h4><p class="muted" style="color:#dfe9e2;margin:5px 0">Trichy, Tamil Nadu</p><p class="muted" style="color:#dfe9e2;margin:5px 0">Placeholder contacts</p><div class="social-row"><a href="#" aria-label="Facebook placeholder">f</a><a href="#" aria-label="Instagram placeholder">i</a><a href="#" aria-label="LinkedIn placeholder">in</a></div></div>
+      </div>
+      <div class="copyright"><span>© <span id="year"></span> CareNest. All rights reserved.</span><span><button data-modal="privacy">Privacy Policy</button><button data-modal="terms">Terms and Conditions</button></span></div>
+    </div>
+  </footer>
+
+  <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="modal-box"><button class="modal-close" data-close aria-label="Close">&times;</button><div id="profileContent"></div></div></div>
+  <div class="modal" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview"><div class="modal-box" style="width:min(900px,100%)"><button class="modal-close" data-close aria-label="Close">&times;</button><img class="lightbox-image" id="lightboxImage" alt=""><p id="lightboxCaption" class="text-center"></p></div></div>
+  <div class="modal" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingSuccessTitle"><div class="modal-box text-center"><button class="modal-close" data-close aria-label="Close">&times;</button><div class="icon-box" style="margin:5px auto 12px;background:#dff1e6;color:#3a8058;font-size:1.4rem">✓</div><h2 id="bookingSuccessTitle">Booking demonstration submitted</h2><p id="bookingSuccessText"></p><button class="btn btn-primary" id="openDashboard">Open Parent Dashboard</button></div></div>
+  <div class="modal" id="infoModal" role="dialog" aria-modal="true"><div class="modal-box"><button class="modal-close" data-close aria-label="Close">&times;</button><div id="infoContent"></div></div></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    const routes = ["home","about","services","how","caregivers","safety","gallery","booking","dashboard","contact"];
+    const $ = (s, root=document) => root.querySelector(s);
+    const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+
+    function navigate(route, push=true) {
+      if (!routes.includes(route)) route="home";
+      $$(".page").forEach(p => p.classList.toggle("active",p.id===route));
+      $$(".nav-link").forEach(a => a.classList.toggle("active",a.dataset.route===route));
+      if (push) history.pushState({route},"",`#${route}`);
+      closeMenu();
+      window.scrollTo({top:0,behavior:"smooth"});
+      if(route==="dashboard") renderDashboard();
+      if(route==="booking") setMinimumDate();
+    }
+
+    function closeMenu() {
+      $("#mainNav").classList.remove("open");
+      $("#menuToggle").setAttribute("aria-expanded","false");
+    }
+
+    document.addEventListener("click", e => {
+      const routeEl=e.target.closest("[data-route]");
+      if(routeEl) { e.preventDefault(); navigate(routeEl.dataset.route); }
+      const social=e.target.closest(".social-row a");
+      if(social) { e.preventDefault(); showToast("Social links are placeholders for this prototype.","info"); }
+    });
+
+    document.querySelector(".brand").addEventListener("keydown", e => {
+      if(e.key==="Enter"||e.key===" ") navigate("home");
+    });
+    $("#menuToggle").addEventListener("click",()=>{
+      const open=$("#mainNav").classList.toggle("open");
+      $("#menuToggle").setAttribute("aria-expanded",open?"true":"false");
+    });
+
+    function hashRoute() {
+      navigate(location.hash.slice(1)||"home",false);
+    }
+    window.addEventListener("hashchange",hashRoute);
+    window.addEventListener("popstate",hashRoute);
+
+    function showToast(message,type="success") {
+      const icons={success:"✓",error:"!",info:"i"};
+      const toast=document.createElement("div");
+      toast.className=`toast ${type}`;
+      toast.innerHTML=`<strong style="width:24px;height:24px;border-radius:50%;background:${type==="error"?"#fff0ef":type==="info"?"#edf4f8":"#e8f3ec"};display:grid;place-items:center">${icons[type]}</strong><span>${message}</span>`;
+      $("#toastStack").appendChild(toast);
+      setTimeout(()=>toast.remove(),4100);
+    }
+
+    function openModal(id){ const m=document.getElementById(id); if(m){m.classList.add("open");document.body.style.overflow="hidden";} }
+    function closeModal(el){ const m=el.closest(".modal"); if(m){m.classList.remove("open");document.body.style.overflow="";} }
+    document.addEventListener("click",e=>{
+      if(e.target.closest("[data-close]")) closeModal(e.target.closest("[data-close]"));
+      if(e.target.classList.contains("modal")) closeModal(e.target);
+    });
+    window.addEventListener("keydown",e=>{ if(e.key==="Escape") $$(".modal.open").forEach(m=>m.classList.remove("open"));document.body.style.overflow=""; });
+
+    document.addEventListener("click",e=>{
+      const btn=e.target.closest("[data-modal]");
+      if(!btn)return;
+      const isPrivacy=btn.dataset.modal==="privacy";
+      $("#infoContent").innerHTML=isPrivacy?`<h2>Privacy Policy</h2><p>This prototype stores demonstration booking and enquiry information only in this browser's localStorage. It does not send personal data to a server.</p><p>Do not enter sensitive or real personal information when testing this demo.</p>`:`<h2>Terms and Conditions</h2><p>CareNest is a prototype website. Demonstration bookings do not reserve an actual childcare slot or create a commercial service agreement.</p><p>Service features, caregiver verification and availability remain subject to future confirmation.</p>`;
+      openModal("infoModal");
+    });
+
+    const services=[
+      {name:"Hourly Childcare",desc:"Flexible childcare for parents who require support for a few hours.",benefits:["Flexible short bookings","Age-appropriate play","Local demo request"],img:"https://images.unsplash.com/photo-1588873374627-a2b494d1650a?auto=format&fit=crop&w=700&q=80"},
+      {name:"Half-Day Childcare",desc:"Convenient childcare support for parents who need care during part of their working day.",benefits:["Morning or afternoon care","Planned activities","Parent communication"],img:"https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=700&q=80"},
+      {name:"Full-Day Childcare",desc:"Supervised childcare with learning, play and rest activities throughout the day.",benefits:["Structured daily routine","Meals can be discussed","Secure handovers"],img:"https://images.unsplash.com/photo-1607453998774-d533f65dac99?auto=format&fit=crop&w=700&q=80"},
+      {name:"Emergency Childcare",desc:"Short-notice childcare requests for unexpected situations, subject to availability.",benefits:["Short-notice requests","Availability confirmation","Clear emergency details"],img:"https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=700&q=80"},
+      {name:"Monthly Membership",desc:"Regular childcare support through a proposed monthly membership plan.",benefits:["Regular care planning","Flexible needs review","Proposed member support"],img:"https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=700&q=80"}
+    ];
+    $("#servicesGrid").innerHTML=services.map(s=>`<article class="card service-card"><div class="card-image" style="background-image:url('${s.img}')"></div><div class="card-body"><h3>${s.name}</h3><p class="muted">${s.desc}</p><ul class="list-check">${s.benefits.map(b=>`<li>${b}</li>`).join("")}</ul><p><strong>Contact for Pricing</strong></p><div class="service-actions"><button class="btn btn-secondary learn-service" data-service="${s.name}">Learn More</button><button class="btn btn-primary book-service" data-service="${s.name}">Book Now</button></div></div></article>`).join("");
+    document.addEventListener("click",e=>{
+      if(e.target.closest(".learn-service")) showToast(`You selected ${e.target.closest(".learn-service").dataset.service}.`);
+      if(e.target.closest(".book-service")){
+        const service=e.target.closest(".book-service").dataset.service;
+        navigate("booking"); $("#serviceSelect").value=service;
+        showToast(`You selected ${service}.`);
+      }
+    });
+
+    const processSteps=["Parent registration.","Add child information.","Choose childcare service.","Select date and time.","Submit booking request.","Receive confirmation.","Child receives supervised childcare.","Parent receives updates and confirms authorised pickup."];
+    $("#timeline").innerHTML=processSteps.map((t,i)=>`<div class="timeline-item"><div class="timeline-number">${i+1}</div><div class="feature-card"><h3>${["Register","Add details","Choose service","Select schedule","Submit request","Receive confirmation","Receive care","Stay informed"][i]}</h3><p class="muted">${t}</p></div></div>`).join("");
+
+    const caregivers=[
+      {name:"Asha R.",qual:"Diploma in Early Childhood Care",exp:"6 years experience",training:"First Aid and child safeguarding",languages:"Tamil, English",img:"https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=700&q=80",detail:"Special interests: storytelling and creative play."},
+      {name:"Priya S.",qual:"Degree in Child Development",exp:"8 years experience",training:"CPR and supervised activity planning",languages:"Tamil, English, Hindi",img:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=700&q=80",detail:"Special interests: early learning and age-appropriate routines."},
+      {name:"Meera K.",qual:"Certificate in Preschool Education",exp:"5 years experience",training:"First Aid and emergency awareness",languages:"Tamil, English",img:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=700&q=80",detail:"Special interests: sensory activities and guided play."},
+      {name:"Divya T.",qual:"Child Psychology certification",exp:"7 years experience",training:"Safeguarding and communication",languages:"Tamil, English, Malayalam",img:"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=700&q=80",detail:"Special interests: emotional support and reading activities."}
+    ];
+    $("#caregiverGrid").innerHTML=caregivers.map((c,i)=>`<article class="card profile-card"><div class="profile-image" style="background-image:url('${c.img}')"></div><div class="card-body"><h3>${c.name}</h3><p class="muted">${c.qual}<br>${c.exp}<br>${c.languages}</p><p class="status">Sample Profile • Verification Pending</p><button class="btn btn-primary view-profile" data-index="${i}">View Profile</button></div></article>`).join("");
+    document.addEventListener("click",e=>{
+      const b=e.target.closest(".view-profile");
+      if(!b)return;
+      const c=caregivers[Number(b.dataset.index)];
+      $("#profileContent").innerHTML=`<span class="eyebrow">Sample caregiver profile</span><h2 id="profileTitle">${c.name}</h2><p><strong>Qualifications:</strong> ${c.qual}</p><p><strong>Experience:</strong> ${c.exp}</p><p><strong>Relevant training:</strong> ${c.training}</p><p><strong>Languages:</strong> ${c.languages}</p><p><strong>Expanded details:</strong> ${c.detail}</p><div class="pill">Verification status: Pending confirmation</div><p class="muted" style="margin-top:16px">Actual caregiver qualifications and verification must be confirmed before service launch.</p>`;
+      openModal("profileModal"); showToast("Caregiver details opened.","info");
+    });
+
+    const safety=[
+      ["1","Caregiver identity verification","Identity details would be checked before profile activation."],
+      ["2","Background verification","Background checks would be required as part of proposed onboarding."],
+      ["3","Child check-in and check-out","Time-based records could support secure attendance."],
+      ["4","Supervised childcare","Children would remain under supervised care during sessions."],
+      ["5","CCTV in common areas","Possible subject to privacy safeguards and clear notice."],
+      ["6","Authorised pickup","Only authorised individuals should be accepted."],
+      ["7","OTP pickup confirmation","One-time pickup confirmation could reduce handover risk."],
+      ["8","Emergency contact records","Important contact and medical information can be recorded."]
+    ];
+    $("#safetyGrid").innerHTML=safety.map(s=>`<article class="feature-card"><div class="icon-box">${s[0]}</div><h3>${s[1]}</h3><p class="muted">${s[2]}</p></article>`).join("");
+
+    const gallery=[
+      {category:"Indoor Play",title:"Indoor play area",img:"https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=900&q=80"},
+      {category:"Learning Activities",title:"Learning activity",img:"https://images.unsplash.com/photo-1560785496-3c9d27877182?auto=format&fit=crop&w=900&q=80"},
+      {category:"Drawing and Painting",title:"Drawing and painting",img:"https://images.unsplash.com/photo-1607453998774-d533f65dac99?auto=format&fit=crop&w=900&q=80"},
+      {category:"Storytelling",title:"Storytelling circle",img:"https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=900&q=80"},
+      {category:"Rest Area",title:"Rest area",img:"https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=900&q=80"},
+      {category:"Childcare Environment",title:"Childcare environment",img:"https://images.unsplash.com/photo-1588873374627-a2b494d1650a?auto=format&fit=crop&w=900&q=80"}
+    ];
+    const categories=["All",...gallery.map(g=>g.category)];
+    $("#galleryFilters").innerHTML=categories.map((c,i)=>`<button class="filter-btn ${i===0?"active":""}" data-filter="${c}">${c}</button>`).join("");
+    $("#galleryGrid").innerHTML=gallery.map((g,i)=>`<button class="gallery-item" data-index="${i}" data-category="${g.category}" data-title="${g.title}" style="background-image:url('${g.img}')" aria-label="Open ${g.title}"></button>`).join("");
+    document.addEventListener("click",e=>{
+      const f=e.target.closest(".filter-btn");
+      if(f){
+        $$(".filter-btn").forEach(x=>x.classList.remove("active"));f.classList.add("active");
+        $$(".gallery-item").forEach(x=>x.classList.toggle("hidden",f.dataset.filter!== "All"&&x.dataset.category!==f.dataset.filter));
+      }
+      const gi=e.target.closest(".gallery-item");
+      if(gi){
+        const g=gallery[Number(gi.dataset.index)];
+        $("#lightboxImage").src=g.img;$("#lightboxImage").alt=g.title;$("#lightboxCaption").textContent=g.title+" — illustrative representation";
+        openModal("lightbox");
+      }
+    });
+
+    function setMinimumDate(){
+      const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+      $("#bookingDate").min=d.toISOString().split("T")[0];
+    }
+    setMinimumDate();
+
+    function showFieldError(input,message){
+      const field=input.closest(".field");
+      const err=field&&field.querySelector(".error");
+      if(err)err.textContent=message;
+      input.setAttribute("aria-invalid",message?"true":"false");
+    }
+    function clearBookingErrors(){
+      $$("#bookingForm .error").forEach(e=>e.textContent="");
+      $$("#bookingForm [aria-invalid]").forEach(i=>i.removeAttribute("aria-invalid"));
+    }
+    function validMobile(v){ return /^[+\d][\d\s()-]{7,14}$/.test(v.trim()); }
+    function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
+
+    $("#bookingForm").addEventListener("submit",e=>{
+      e.preventDefault();clearBookingErrors();
+      const form=e.currentTarget;const data=new FormData(form);let ok=true;
+      const required=[["parentName","Parent name is required."],["mobile","Mobile number is required."],["email","Email address is required."],["address","Address is required."],["childName","Child name is required."],["childAge","Child age is required."],["emergency","Emergency contact is required."],["service","Please select a service."],["date","Preferred date is required."],["startTime","Start time is required."],["endTime","End time is required."]];
+      required.forEach(([name,msg])=>{const input=form.elements[name];if(!String(data.get(name)||"").trim()){showFieldError(input,msg);ok=false;}});
+      const mobile=form.elements.mobile;if(data.get("mobile")&&(!validMobile(data.get("mobile"))||validMobile(data.get("mobile"))===false)){showFieldError(mobile,"Enter a valid mobile number.");ok=false;}
+      const emergency=form.elements.emergency;if(data.get("emergency")&&!validMobile(data.get("emergency"))){showFieldError(emergency,"Enter a valid emergency mobile number.");ok=false;}
+      if(data.get("email")&&!validEmail(data.get("email"))){showFieldError(form.elements.email,"Enter a valid email address.");ok=false;}
+      const date=data.get("date");if(date&&date<$("#bookingDate").min){showFieldError(form.elements.date,"Preferred date cannot be in the past.");ok=false;}
+      if(data.get("startTime")&&data.get("endTime")&&data.get("endTime")<=data.get("startTime")){showFieldError(form.elements.endTime,"End time must be after start time.");ok=false;}
+      if(!form.terms.checked||!form.privacy.checked){$("#consentError").textContent="Please accept both consent checkboxes.";ok=false;}
+      if(!ok){showToast("Please correct the highlighted fields.","error");return;}
+      const ref="CN-"+Date.now().toString(36).toUpperCase();
+      const booking={ref,parentName:data.get("parentName"),childName:data.get("childName"),service:data.get("service"),date:data.get("date"),startTime:data.get("startTime"),endTime:data.get("endTime"),status:"Pending Request",createdAt:new Date().toISOString()};
+      const bookings=JSON.parse(localStorage.getItem("carenestBookings")||"[]");
+      bookings.unshift(booking);localStorage.setItem("carenestBookings",JSON.stringify(bookings));
+      $("#bookingSuccessText").innerHTML=`Thank you for choosing CareNest! Your childcare request has been successfully submitted as a demonstration booking.<br><strong>Reference:</strong> ${ref}<br><strong>Service:</strong> ${booking.service}<br><strong>Date:</strong> ${booking.date}<br><br>Our team would contact you to confirm actual availability in a live service. This booking does not reserve an actual childcare slot.`;
+      openModal("bookingModal");showToast("Your demonstration booking was submitted.","success");form.reset();setMinimumDate();
+    });
+    $("#openDashboard").addEventListener("click",()=>{closeModal($("#openDashboard"));navigate("dashboard");});
+
+    function getBookings(){try{return JSON.parse(localStorage.getItem("carenestBookings")||"[]");}catch{return[]}}
+    function renderDashboard(){
+      const bookings=getBookings();
+      $("#summaryGrid").innerHTML=[
+        ["Total Bookings",bookings.length],
+        ["Upcoming Bookings",bookings.filter(b=>b.status==="Pending Request"&&b.date>=new Date().toISOString().slice(0,10)).length],
+        ["Completed Bookings",bookings.filter(b=>b.status==="Completed").length],
+        ["Pending Requests",bookings.filter(b=>b.status==="Pending Request").length]
+      ].map(v=>`<div class="summary-card"><span class="muted">${v[0]}</span><strong>${v[1]}</strong></div>`).join("");
+      $("#bookingList").innerHTML=bookings.length?bookings.map((b,i)=>`<div class="booking-row"><div><strong>${b.ref}</strong><br><span class="muted">${b.childName}</span></div><div>${b.service}</div><div>${b.date}<br>${b.startTime}–${b.endTime}</div><div><span class="pill">${b.status}</span></div><div><button class="btn btn-secondary view-booking" data-index="${i}">View</button><button class="btn btn-danger delete-booking" data-index="${i}" style="margin-top:5px">Delete</button></div></div>`).join(""):`<p class="muted">No demonstration bookings yet. <button class="btn btn-secondary" data-route="booking">Create one</button></p>`;
+      $("#updatesGrid").innerHTML=[["Morning activities","Arrival, welcome activity and free play"],["Drawing and colouring","Creative mark-making and colour exploration"],["Storytelling","Read-aloud circle with group discussion"],["Lunch update","Lunch and hydration update"],["Playtime","Supervised indoor or outdoor play"]].map(v=>`<div class="feature-card"><strong>${v[0]}</strong><p class="muted">${v[1]}</p></div>`).join("");
+    }
+    document.addEventListener("click",e=>{
+      const view=e.target.closest(".view-booking");
+      if(view){const b=getBookings()[Number(view.dataset.index)];$("#infoContent").innerHTML=`<h2>Booking details</h2><p><strong>Reference:</strong> ${b.ref}</p><p><strong>Child:</strong> ${b.childName}</p><p><strong>Service:</strong> ${b.service}</p><p><strong>Date:</strong> ${b.date}</p><p><strong>Time:</strong> ${b.startTime}–${b.endTime}</p><p><strong>Status:</strong> ${b.status}</p><p class="muted">Demonstration booking stored in this browser only.</p>`;openModal("infoModal");}
+      const del=e.target.closest(".delete-booking");
+      if(del){if(confirm("Delete this demonstration booking?")){const bookings=getBookings();bookings.splice(Number(del.dataset.index),1);localStorage.setItem("carenestBookings",JSON.stringify(bookings));renderDashboard();showToast("Demonstration booking deleted.","success");}}
+    });
+
+    $("#contactForm").addEventListener("submit",e=>{
+      e.preventDefault();const form=e.currentTarget;
+      $$("#contactForm .error").forEach(x=>x.textContent="");
+      let ok=true;
+      ["name","email","subject","message"].forEach(name=>{
+        const input=form.elements[name];
+        if(!input.value.trim()){input.closest(".field").querySelector(".error").textContent="This field is required.";ok=false;}
+      });
+      if(form.elements.email.value&&!validEmail(form.elements.email.value)){form.elements.email.closest(".field").querySelector(".error").textContent="Enter a valid email address.";ok=false;}
+      if(!ok){showToast("Please complete all required fields.","error");return;}
+      form.reset();showToast("Thank you! Your demonstration enquiry has been received.","success");
+    });
+
+    document.addEventListener("click",e=>{
+      const btn=e.target.closest("[data-faq], .faq-button");
+      if(btn){return;}
+    });
+    $$(".faq-button").forEach(btn=>btn.addEventListener("click",()=>{
+      const item=btn.closest(".faq-item");const wasOpen=item.classList.contains("open");
+      $$(".faq-item").forEach(i=>{i.classList.remove("open");i.querySelector(".faq-answer").style.maxHeight=null;});
+      if(!wasOpen){item.classList.add("open");const ans=item.querySelector(".faq-answer");ans.style.maxHeight=ans.scrollHeight+"px";}
+    }));
+
+    $("#year").textContent=new Date().getFullYear();
+    hashRoute();
+  </script>
+</body>
+</html>
